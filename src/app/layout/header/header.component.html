@@ -1,0 +1,28 @@
+<header class="app-header">
+  <div class="app-header__inner">
+    <a routerLink="/events" class="app-header__brand">
+      <span class="app-header__logo">EM</span>
+      <span>EventHub</span>
+    </a>
+
+    <nav class="app-header__nav">
+      <a routerLink="/events" routerLinkActive="is-active" [routerLinkActiveOptions]="{ exact: false }">
+        Events
+      </a>
+      <a routerLink="/bookings" routerLinkActive="is-active">My Bookings</a>
+    </nav>
+
+    <button
+      type="button"
+      class="theme-toggle"
+      (click)="themeService.toggle()"
+      [attr.aria-label]="themeService.theme() === 'light' ? 'Switch to dark mode' : 'Switch to light mode'"
+    >
+      @if (themeService.theme() === 'light') {
+        <span>🌙 Dark</span>
+      } @else {
+        <span>☀️ Light</span>
+      }
+    </button>
+  </div>
+</header>

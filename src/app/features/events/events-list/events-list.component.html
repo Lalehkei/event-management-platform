@@ -1,0 +1,99 @@
+<div class="page-header">
+  <div>
+    <h1>Discover Events</h1>
+    <p>Browse and book tickets for upcoming events near you.</p>
+  </div>
+</div>
+
+<div class="filters card">
+  <div class="field filters__search">
+    <label for="search">Search by title</label>
+    <input
+      id="search"
+      type="text"
+      placeholder="e.g. Angular Conference"
+      [ngModel]="searchTerm()"
+      (ngModelChange)="searchTerm.set($event)"
+    />
+  </div>
+
+  <div class="field">
+    <label for="category">Category</label>
+    <select id="category" [ngModel]="categoryFilter()" (ngModelChange)="categoryFilter.set($event)">
+      <option value="all">All categories</option>
+      @for (c of categories(); track c) {
+        <option [value]="c">{{ c }}</option>
+      }
+    </select>
+  </div>
+
+  <div class="field">
+    <label for="date">Date</label>
+    <select id="date" [ngModel]="dateFilter()" (ngModelChange)="dateFilter.set($event)">
+      <option value="all">Any date</option>
+      <option value="upcoming">Upcoming</option>
+      <option value="this-week">This week</option>
+      <option value="this-month">This month</option>
+    </select>
+  </div>
+
+  <div class="field">
+    <label for="price">Price</label>
+    <select id="price" [ngModel]="priceFilter()" (ngModelChange)="priceFilter.set($event)">
+      <option value="all">Any price</option>
+      <option value="free">Free</option>
+      <option value="under-50">Under $50</option>
+      <option value="50-plus">$50+</option>
+    </select>
+  </div>
+
+  <div class="field">
+    <label for="sort">Sort by</label>
+    <select id="sort" [ngModel]="sortOption()" (ngModelChange)="sortOption.set($event)">
+      <option value="date-asc">Date (soonest first)</option>
+      <option value="date-desc">Date (latest first)</option>
+      <option value="price-asc">Price (low to high)</option>
+      <option value="price-desc">Price (high to low)</option>
+    </select>
+  </div>
+
+  <label class="filters__favorites-toggle">
+    <input
+      type="checkbox"
+      [ngModel]="favoritesOnly()"
+      (ngModelChange)="favoritesOnly.set($event)"
+    />
+    Favorites only
+  </label>
+
+  <button type="button" class="btn btn-ghost" (click)="resetFilters()">Clear filters</button>
+</div>
+
+@if (loading()) {
+  <div class="state-block">
+    <div class="spinner"></div>
+    <p>Loading events…</p>
+  </div>
+} @else if (error()) {
+  <div class="state-block">
+    <div class="state-icon">⚠️</div>
+    <p>{{ error() }}</p>
+    <button type="button" class="btn btn-primary" (click)="retry()">Try again</button>
+  </div>
+} @else if (filteredEvents().length === 0) {
+  <div class="state-block">
+    <div class="state-icon">🔍</div>
+    <p>No events found. Try adjusting your search or filters.</p>
+    <button type="button" class="btn btn-secondary" (click)="resetFilters()">Clear filters</button>
+  </div>
+} @else {
+  <div class="events-grid">
+    @for (event of filteredEvents(); track event.id) {
+      <app-event-card
+        [event]="event"
+        [isFavorite]="isFavorite(event.id)"
+        (toggleFavorite)="onToggleFavorite($event)"
+      ></app-event-card>
+    }
+  </div>
+}

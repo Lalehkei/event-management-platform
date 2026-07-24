@@ -1,0 +1,91 @@
+.back-link {
+  display: inline-block;
+  margin-bottom: 1rem;
+  color: var(--text-muted);
+  text-decoration: none;
+  font-size: 0.88rem;
+
+  &:hover {
+    color: var(--accent);
+  }
+}
+
+.event-details {
+  display: grid;
+  grid-template-columns: 1.1fr 1fr;
+  gap: 2rem;
+
+  &__media {
+    position: relative;
+
+    img {
+      width: 100%;
+      border-radius: var(--radius-lg);
+      object-fit: cover;
+      max-height: 420px;
+    }
+  }
+
+  &__favorite {
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
+    border: none;
+    background: rgba(255, 255, 255, 0.92);
+    color: #dc2626;
+    border-radius: 999px;
+    padding: 0.45rem 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+
+    &.is-active {
+      background: #dc2626;
+      color: white;
+    }
+  }
+
+  &__meta {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    color: var(--text-muted);
+    font-size: 0.92rem;
+    margin: 1rem 0 1.5rem;
+  }
+}
+
+.ticket-types {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin-bottom: 1.5rem;
+}
+
+.ticket-type {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.9rem 1.1rem;
+
+  &__available {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+  }
+
+  &__price {
+    font-weight: 700;
+    color: var(--accent);
+    font-size: 1.05rem;
+  }
+}
+
+.book-btn {
+  font-size: 1rem;
+  padding: 0.8rem 1.1rem;
+}
+
+@media (max-width: 800px) {
+  .event-details {
+    grid-template-columns: 1fr;
+  }
+}

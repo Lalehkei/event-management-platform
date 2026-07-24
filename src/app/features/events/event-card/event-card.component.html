@@ -1,0 +1,29 @@
+<article class="event-card card">
+  <a class="event-card__image-link" [routerLink]="['/events', event.id]">
+    <img [src]="event.image" [alt]="event.title" class="event-card__image" loading="lazy" />
+    <span class="badge event-card__category">{{ event.category }}</span>
+  </a>
+
+  <button
+    type="button"
+    class="event-card__favorite"
+    [class.is-active]="isFavorite"
+    (click)="toggleFavorite.emit(event.id)"
+    [attr.aria-label]="isFavorite ? 'Remove from favorites' : 'Add to favorites'"
+  >
+    {{ isFavorite ? '♥' : '♡' }}
+  </button>
+
+  <div class="event-card__body">
+    <h3 class="event-card__title">
+      <a [routerLink]="['/events', event.id]">{{ event.title }}</a>
+    </h3>
+    <p class="event-card__meta">📅 {{ event.date | date: 'mediumDate' }} · {{ event.time }}</p>
+    <p class="event-card__meta">📍 {{ event.location }}</p>
+
+    <div class="event-card__footer">
+      <span class="event-card__price">{{ priceLabel }}</span>
+      <a class="btn btn-secondary" [routerLink]="['/events', event.id]">View details</a>
+    </div>
+  </div>
+</article>

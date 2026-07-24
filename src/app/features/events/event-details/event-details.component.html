@@ -1,0 +1,61 @@
+@if (loading()) {
+  <div class="state-block">
+    <div class="spinner"></div>
+    <p>Loading event…</p>
+  </div>
+} @else if (error() || !event()) {
+  <div class="state-block">
+    <div class="state-icon">⚠️</div>
+    <p>{{ error() || 'Event not found.' }}</p>
+    <a routerLink="/events" class="btn btn-primary">Back to events</a>
+  </div>
+} @else {
+  @if (event(); as e) {
+  <a routerLink="/events" class="back-link">← Back to events</a>
+
+  <div class="event-details">
+    <div class="event-details__media">
+      <img [src]="e.image" [alt]="e.title" />
+      <button
+        type="button"
+        class="event-details__favorite"
+        [class.is-active]="isFavorite(e.id)"
+        (click)="toggleFavorite(e.id)"
+      >
+        {{ isFavorite(e.id) ? '♥ Saved' : '♡ Save' }}
+      </button>
+    </div>
+
+    <div class="event-details__content">
+      <span class="badge">{{ e.category }}</span>
+      <h1>{{ e.title }}</h1>
+
+      <div class="event-details__meta">
+        <div>📅 {{ e.date | date: 'fullDate' }} · {{ e.time }}</div>
+        <div>📍 {{ e.venue }}, {{ e.location }}</div>
+        <div>🎤 Organized by {{ e.organizerName }}</div>
+      </div>
+
+      <h2>About this event</h2>
+      <p>{{ e.description }}</p>
+
+      <h2>Tickets</h2>
+      <div class="ticket-types">
+        @for (ticket of e.ticketTypes; track ticket.id) {
+          <div class="ticket-type card">
+            <div>
+              <strong>{{ ticket.name }}</strong>
+              <div class="ticket-type__available">{{ ticket.available }} available</div>
+            </div>
+            <div class="ticket-type__price">{{ ticket.price === 0 ? 'Free' : ('$' + ticket.price) }}</div>
+          </div>
+        }
+      </div>
+
+      <a [routerLink]="['/events', e.id, 'book']" class="btn btn-primary btn-block book-btn">
+        Book Tickets
+      </a>
+    </div>
+  </div>
+  }
+}

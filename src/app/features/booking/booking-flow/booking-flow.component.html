@@ -1,0 +1,152 @@
+@if (loadingEvent()) {
+  <div class="state-block">
+    <div class="spinner"></div>
+    <p>Loading event…</p>
+  </div>
+} @else if (loadError() || !event()) {
+  <div class="state-block">
+    <div class="state-icon">⚠️</div>
+    <p>{{ loadError() || 'Event not found.' }}</p>
+    <a routerLink="/events" class="btn btn-primary">Back to events</a>
+  </div>
+} @else {
+  @if (event(); as e) {
+  <a [routerLink]="['/events', e.id]" class="back-link">← Back to event</a>
+  <h1>Book Tickets — {{ e.title }}</h1>
+
+  <div class="stepper">
+    <div class="stepper__step" [class.is-active]="currentStep() === 1" [class.is-done]="currentStep() > 1">
+      <span class="stepper__dot">1</span> Select Tickets
+    </div>
+    <div class="stepper__step" [class.is-active]="currentStep() === 2" [class.is-done]="currentStep() > 2">
+      <span class="stepper__dot">2</span> Attendee Details
+    </div>
+    <div class="stepper__step" [class.is-active]="currentStep() === 3">
+      <span class="stepper__dot">3</span> Confirmation
+    </div>
+  </div>
+  <p class="stepper__progress">Step {{ currentStep() }} of 3</p>
+
+  @if (currentStep() === 1) {
+    <div class="card step-panel">
+      <h2>Select ticket type and quantity</h2>
+      <div class="ticket-select-list">
+        @for (ticket of e.ticketTypes; track ticket.id) {
+          <div class="ticket-select-row">
+            <div>
+              <strong>{{ ticket.name }}</strong>
+              <div class="ticket-select-row__meta">
+                {{ ticket.price === 0 ? 'Free' : '$' + ticket.price }} · {{ ticket.available }} available
+              </div>
+            </div>
+            <div class="qty-control">
+              <button type="button" (click)="updateQuantity(ticket, -1)" [disabled]="(quantities()[ticket.id] ?? 0) === 0">−</button>
+              <input
+                type="number"
+                min="0"
+                [max]="ticket.available"
+                [ngModel]="quantities()[ticket.id] ?? 0"
+                (ngModelChange)="setQuantity(ticket, $event)"
+              />
+              <button type="button" (click)="updateQuantity(ticket, 1)" [disabled]="(quantities()[ticket.id] ?? 0) >= ticket.available">+</button>
+            </div>
+          </div>
+        }
+      </div>
+
+      <div class="order-summary">
+        <span>{{ totalTickets() }} ticket(s)</span>
+        <span class="order-summary__total">Total: {{ totalAmount() === 0 ? 'Free' : ('$' + totalAmount()) }}</span>
+      </div>
+
+      <button type="button" class="btn btn-primary btn-block" [disabled]="!step1Valid()" (click)="goToStep2()">
+        Continue to Attendee Details
+      </button>
+    </div>
+  }
+
+  @if (currentStep() === 2) {
+    <form class="card step-panel" [formGroup]="attendeesForm" (ngSubmit)="confirmBooking()">
+      <h2>Attendee details</h2>
+      <p>Enter contact information for each ticket holder.</p>
+
+      <div formArrayName="attendees" class="attendee-list">
+        @for (group of attendees.controls; track $index) {
+          <div class="attendee-group" [formGroupName]="$index">
+            <h3>{{ attendeeLabel($index) }} — Attendee {{ $index + 1 }}</h3>
+
+            <div class="field" [class.has-error]="group.get('name')?.invalid && group.get('name')?.touched">
+              <label [for]="'name-' + $index">Full name</label>
+              <input [id]="'name-' + $index" type="text" formControlName="name" placeholder="Jane Doe" />
+              @if (group.get('name')?.invalid && group.get('name')?.touched) {
+                <span class="field-error">Please enter the attendee's name.</span>
+              }
+            </div>
+
+            <div class="field" [class.has-error]="group.get('email')?.invalid && group.get('email')?.touched">
+              <label [for]="'email-' + $index">Email</label>
+              <input [id]="'email-' + $index" type="email" formControlName="email" placeholder="jane@example.com" />
+              @if (group.get('email')?.invalid && group.get('email')?.touched) {
+                <span class="field-error">Please enter a valid email address.</span>
+              }
+            </div>
+
+            <div class="field" [class.has-error]="group.get('phone')?.invalid && group.get('phone')?.touched">
+              <label [for]="'phone-' + $index">Phone</label>
+              <input [id]="'phone-' + $index" type="tel" formControlName="phone" placeholder="(555) 123-4567" />
+              @if (group.get('phone')?.invalid && group.get('phone')?.touched) {
+                <span class="field-error">Please enter a valid phone number.</span>
+              }
+            </div>
+          </div>
+        }
+      </div>
+
+      @if (submitError()) {
+        <p class="submit-error">{{ submitError() }}</p>
+      }
+
+      <div class="step-actions">
+        <button type="button" class="btn btn-secondary" (click)="backToStep1()">Back</button>
+        <button type="submit" class="btn btn-primary" [disabled]="submitting()">
+          {{ submitting() ? 'Confirming…' : 'Review & Confirm Booking' }}
+        </button>
+      </div>
+    </form>
+  }
+
+  @if (currentStep() === 3 && confirmedBooking(); as booking) {
+    <div class="card step-panel confirmation">
+      <div class="confirmation__icon">✅</div>
+      <h2>Booking confirmed!</h2>
+      <p>A confirmation has been recorded for <strong>{{ booking.eventTitle }}</strong>.</p>
+
+      <div class="confirmation__ref">
+        Reference number
+        <strong>{{ booking.referenceNumber }}</strong>
+      </div>
+
+      <div class="confirmation__summary">
+        <div class="confirmation__row">
+          <span>Event date</span>
+          <span>{{ booking.eventDate | date: 'mediumDate' }}</span>
+        </div>
+        @for (t of booking.tickets; track t.type) {
+          <div class="confirmation__row">
+            <span>{{ t.quantity }} × {{ t.type }}</span>
+            <span>{{ t.price === 0 ? 'Free' : ('$' + (t.price * t.quantity)) }}</span>
+          </div>
+        }
+        <div class="confirmation__row confirmation__row--total">
+          <span>Total paid</span>
+          <span>{{ booking.totalAmount === 0 ? 'Free' : ('$' + booking.totalAmount) }}</span>
+        </div>
+      </div>
+
+      <button type="button" class="btn btn-primary btn-block" (click)="goToMyBookings()">
+        View My Bookings
+      </button>
+    </div>
+  }
+  }
+}

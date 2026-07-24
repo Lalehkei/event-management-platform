@@ -1,0 +1,14 @@
+<div class="dialog-backdrop" (click)="cancelled.emit()">
+  <div class="dialog card" (click)="$event.stopPropagation()" role="dialog" aria-modal="true">
+    <h3>{{ title }}</h3>
+    <p>{{ message }}</p>
+    <div class="dialog__actions">
+      <button type="button" class="btn btn-secondary" (click)="cancelled.emit()" [disabled]="busy">
+        {{ cancelLabel }}
+      </button>
+      <button type="button" class="btn btn-danger" (click)="confirmed.emit()" [disabled]="busy">
+        {{ busy ? 'Please wait…' : confirmLabel }}
+      </button>
+    </div>
+  </div>
+</div>

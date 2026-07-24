@@ -1,0 +1,78 @@
+<div class="page-header">
+  <div>
+    <h1>My Bookings</h1>
+    <p>View and manage your event ticket bookings.</p>
+  </div>
+</div>
+
+<div class="tabs">
+  <button type="button" class="tabs__tab" [class.is-active]="filter() === 'upcoming'" (click)="filter.set('upcoming')">
+    Upcoming
+  </button>
+  <button type="button" class="tabs__tab" [class.is-active]="filter() === 'past'" (click)="filter.set('past')">
+    Past
+  </button>
+</div>
+
+@if (loading()) {
+  <div class="state-block">
+    <div class="spinner"></div>
+    <p>Loading your bookings…</p>
+  </div>
+} @else if (error()) {
+  <div class="state-block">
+    <div class="state-icon">⚠️</div>
+    <p>{{ error() }}</p>
+    <button type="button" class="btn btn-primary" (click)="retry()">Try again</button>
+  </div>
+} @else if (filteredBookings().length === 0) {
+  <div class="state-block">
+    <div class="state-icon">🎟️</div>
+    <p>No {{ filter() }} bookings yet.</p>
+    <a routerLink="/events" class="btn btn-secondary">Browse events</a>
+  </div>
+} @else {
+  <div class="booking-list">
+    @for (booking of filteredBookings(); track booking.id) {
+      <div class="card booking-item" [class.is-cancelled]="booking.status === 'cancelled'">
+        <div class="booking-item__main">
+          <h3>{{ booking.eventTitle }}</h3>
+          <div class="booking-item__meta">
+            <span>📅 {{ booking.eventDate | date: 'mediumDate' }}</span>
+          </div>
+          <div class="booking-item__tickets">
+            @for (t of booking.tickets; track t.type) {
+              <span class="badge badge-muted">{{ t.quantity }} × {{ t.type }}</span>
+            }
+          </div>
+        </div>
+
+        <div class="booking-item__side">
+          <span class="badge" [class.badge-success]="booking.status === 'confirmed'">
+            {{ booking.status }}
+          </span>
+          <div class="booking-item__amount">{{ booking.totalAmount === 0 ? 'Free' : ('$' + booking.totalAmount) }}</div>
+          <div class="booking-item__ref">Ref: {{ booking.referenceNumber }}</div>
+
+          @if (filter() === 'upcoming' && booking.status === 'confirmed') {
+            <button type="button" class="btn btn-danger" (click)="requestCancel(booking)">
+              Cancel booking
+            </button>
+          }
+        </div>
+      </div>
+    }
+  </div>
+}
+
+@if (bookingPendingCancellation(); as booking) {
+  <app-confirm-dialog
+    title="Cancel this booking?"
+    [message]="'Cancel your booking for ' + booking.eventTitle + '? This cannot be undone.'"
+    confirmLabel="Yes, cancel booking"
+    cancelLabel="Keep booking"
+    [busy]="cancelBusy()"
+    (confirmed)="confirmCancel()"
+    (cancelled)="dismissCancel()"
+  ></app-confirm-dialog>
+}
