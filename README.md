@@ -2,8 +2,7 @@
 
 An Angular app for browsing events, booking tickets, and managing bookings — built with standalone components and Signals.
 
-**Live demo:** _add your Vercel URL here after deploying_
-**Repo:** _add your GitHub URL here_
+**Live demo:** [event-management-platform-chi-two.vercel.app](https://event-management-platform-chi-two.vercel.app/)
 
 ## Tech stack
 
@@ -61,21 +60,6 @@ src/app/
     bookings/        # My Bookings page
 ```
 
-## Deploying to Vercel
+## Deployment
 
-1. Push this project to a GitHub repo (see below).
-2. Go to [vercel.com/new](https://vercel.com/new), import the GitHub repo.
-3. Vercel auto-detects Angular — leave the default build command (`ng build`) and output directory (`dist/event-management-platform/browser`). Deploy.
-4. Every push to `main` will redeploy automatically.
-
-## Pushing to GitHub
-
-```bash
-cd event-management-platform
-git init
-git add .
-git commit -m "Initial commit: Event Management Platform"
-git branch -M main
-git remote add origin https://github.com/<your-username>/<repo-name>.git
-git push -u origin main
-```
+Deployed on Vercel as a static site. Every push to `main` redeploys automatically.
